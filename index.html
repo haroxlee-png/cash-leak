@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>CASH LEAK · 숨만 쉬어도 나가는 돈</title>
+<style>
+  :root {
+    --bg: #070709;
+    --card: #111216;
+    --card-border: rgba(255,255,255,0.08);
+    --text: #f4f4f6;
+    --muted: #8b8d98;
+    --red: #ff3b30;
+    --red-glow: rgba(255, 59, 48, 0.35);
+    --gold: #d4af37;
+    --green: #30d158;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  body {
+    padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+    animation: pulse 1.1s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  .badge {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.03);
+  }
+  .hero {
+    background: radial-gradient(circle at 50% 0%, rgba(255,59,48,0.14), rgba(17,18,22,0.98) 65%);
+    border: 1px solid rgba(255,59,48,0.28);
+    border-radius: 22px;
+    padding: 26px 20px 22px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+  }
+  .hero-label {
+    font-size: 13px;
+    color: #ffb3ae;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+  }
+  .counter {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(38px, 10vw, 52px);
+    font-weight: 800;
+    color: var(--red);
+    text-shadow: 0 0 24px var(--red-glow);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 4px 0 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .counter-sub strong {
+    color: var(--text);
+  }
+  .shock-line {
+    background: rgba(255,59,48,0.09);
+    border: 1px solid rgba(255,59,48,0.22);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    color: #ffd5d2;
+    font-weight: 500;
+  }
+  .rate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .rate-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px 6px;
+  }
+  .rate-k {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .rate-v {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 18px 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-title span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .preset-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 10px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .preset-btn.active {
+    background: rgba(212,175,55,0.14);
+    border-color: var(--gold);
+    color: #fff;
+  }
+  .preset-btn small {
+    display: block;
+    font-size: 11px;
+    color: inherit;
+    opacity: 0.8;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .slider-row {
+    margin-bottom: 14px;
+  }
+  .slider-row:last-child {
+    margin-bottom: 0;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .slider-head b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .slider-val {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255,255,255,0.1);
+    border-radius: 999px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid #070709;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .impact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .impact-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 12px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    font-size: 13px;
+  }
+  .impact-item .l { color: var(--muted); }
+  .impact-item .r {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    color: #fff;
+  }
+  .impact-item.danger .r { color: var(--red); }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(255,59,48,0.28);
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.07);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+  }
+  .toast {
+    display: none;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--green);
+    padding: 8px;
+    background: rgba(48,209,88,0.1);
+    border: 1px solid rgba(48,209,88,0.3);
+    border-radius: 10px;
+  }
+  .cross-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cross-title {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding-left: 2px;
+  }
+  .cross-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: var(--text);
+  }
+  .cross-link .name {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .cross-link .desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cross-link .arrow {
+    font-size: 16px;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #5e606b;
+    padding-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand"><span class="live-dot"></span> CASH LEAK</div>
+    <div class="badge">실시간 고정비 누수 계기판</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-label">이 페이지를 켜둔 동안 증발한 내 돈</div>
+    <div class="counter" id="liveCounter">₩ 0.0</div>
+    <div class="counter-sub">
+      경과 시간 <strong id="elapsedSec">0초</strong> · 1초당 <strong id="perSecText">₩ 0.00</strong> 증발 중
+    </div>
+    <div class="shock-line" id="shockLine">
+      숨 한 번 쉴 때마다 통장에서 0원이 빠져나가고 있습니다.
+    </div>
+    <div class="rate-grid">
+      <div class="rate-box">
+        <div class="rate-k">1분 누수</div>
+        <div class="rate-v" id="perMin">₩ 0</div>
+      </div>
+      <div class="rate-box">
+        <div class="rate-k">1시간 누수</div>
+        <div class="rate-v" id="perHour">₩ 0</div>
+      </div>
+      <div class="rate-box">
+        <div class="rate-k">하루(24h)</div>
+        <div class="rate-v" id="perDay">₩ 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      내 월 고정지출 설정
+      <span id="totalMonthlyBadge">월 320만 원</span>
+    </div>
+    <div class="presets">
+      <button class="preset-btn" data-vals="80,25,20,60" type="button">1인 직장인<small>월 185만</small></button>
+      <button class="preset-btn active" data-vals="130,35,45,110" type="button">표준 가구<small>월 320만</small></button>
+      <button class="preset-btn" data-vals="190,50,80,160" type="button">4050 가족<small>월 480만</small></button>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head"><b>주거비 · 대출 이자</b><span class="slider-val" id="v1">130만 원</span></div>
+      <input type="range" id="s1" min="0" max="500" step="5" value="130">
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><b>관리비 · 공과금 · 통신비</b><span class="slider-val" id="v2">35만 원</span></div>
+      <input type="range" id="s2" min="0" max="150" step="5" value="35">
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><b>보험료 · 구독 · 고정 회비</b><span class="slider-val" id="v3">45만 원</span></div>
+      <input type="range" id="s3" min="0" max="200" step="5" value="45">
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><b>식비 · 교통 · 필수 생활비</b><span class="slider-val" id="v4">110만 원</span></div>
+      <input type="range" id="s4" min="0" max="400" step="5" value="110">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      아무것도 안 해도 쌓이는 청구서
+      <span>기회비용 환산</span>
+    </div>
+    <div class="impact-list">
+      <div class="impact-item">
+        <span class="l">1년 고정비 총액</span>
+        <span class="r" id="perYear">₩ 38,400,000</span>
+      </div>
+      <div class="impact-item">
+        <span class="l">10년 누적 유출액</span>
+        <span class="r" id="per10Years">₩ 384,000,000</span>
+      </div>
+      <div class="impact-item danger">
+        <span class="l">이 돈을 연 8%로 굴렸다면 (10년)</span>
+        <span class="r" id="compound10">₩ 586,000,000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-secondary" id="resetBtn" type="button">계기판 리셋</button>
+    <button class="btn btn-primary" id="shareBtn" type="button">내 누수 결과 복사</button>
+  </div>
+  <div class="toast" id="toast">결과가 복사되었습니다. 카카오톡이나 메모장에 붙여넣어 보세요.</div>
+
+  <div class="cross-section">
+    <div class="cross-title">새는 돈을 막고 자산을 키우는 다음 단계</div>
+    <a class="cross-link" href="https://haroxlee-png.github.io/greenlight/" target="_blank" rel="noopener noreferrer">
+      <div>
+        <div class="name">🟢 경제 신호등 GREENLIGHT</div>
+        <div class="desc">오늘 시장 지표가 내 투자에 주는 신호 바로 확인</div>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="cross-link" href="https://haroxlee-png.github.io/ai-major-shield/?start=1" target="_blank" rel="noopener noreferrer">
+      <div>
+        <div class="name">🛡️ AI 방어력 진단</div>
+        <div class="desc">내 본업과 커리어의 현금창출력 생존 테스트</div>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+    <a class="cross-link" href="https://haroxlee-png.github.io/daily-brain-1min-/" target="_blank" rel="noopener noreferrer">
+      <div>
+        <div class="name">🧠 하루 1분 두뇌 훈련</div>
+        <div class="desc">매일 1분 시선·기억·판단력 트레이닝</div>
+      </div>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <div class="footer">CASH LEAK · 바다정원 돈의 구조 프로젝트</div>
+</div>
+
+<script>
+  const sliders = [
+    document.getElementById('s1'),
+    document.getElementById('s2'),
+    document.getElementById('s3'),
+    document.getElementById('s4')
+  ];
+  const labels = [
+    document.getElementById('v1'),
+    document.getElementById('v2'),
+    document.getElementById('v3'),
+    document.getElementById('v4')
+  ];
+  const presetBtns = document.querySelectorAll('.preset-btn');
+
+  let startTime = performance.now();
+  let perSecond = 0;
+  let monthlyMan = 320;
+
+  function fmtWon(n, decimals = 0) {
+    return '₩ ' + n.toLocaleString('ko-KR', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function recalc() {
+    monthlyMan = sliders.reduce((acc, s, idx) => {
+      const val = Number(s.value);
+      labels[idx].textContent = val.toLocaleString('ko-KR') + '만 원';
+      return acc + val;
+    }, 0);
+
+    const monthlyWon = monthlyMan * 10000;
+    const yearlyWon = monthlyWon * 12;
+    const secInMonth = 30.4375 * 86400;
+    perSecond = monthlyWon / secInMonth;
+
+    document.getElementById('totalMonthlyBadge').textContent = '월 ' + monthlyMan.toLocaleString('ko-KR') + '만 원';
+    document.getElementById('perSecText').textContent = fmtWon(perSecond, 2);
+    document.getElementById('perMin').textContent = fmtWon(perSecond * 60, 0);
+    document.getElementById('perHour').textContent = fmtWon(perSecond * 3600, 0);
+    document.getElementById('perDay').textContent = fmtWon(perSecond * 86400, 0);
+    document.getElementById('perYear').textContent = fmtWon(yearlyWon, 0);
+    document.getElementById('per10Years').textContent = fmtWon(yearlyWon * 10, 0);
+
+    // 월 적립 연 8% 10년 복리 기회비용
+    const r = 0.08 / 12;
+    const fv = monthlyWon * ((Math.pow(1 + r, 120) - 1) / r);
+    document.getElementById('compound10').textContent = fmtWon(Math.round(fv), 0);
+
+    const breathWon = (perSecond * 3.5).toFixed(1);
+    document.getElementById('shockLine').textContent =
+      `숨 한 번(3.5초) 쉴 때마다 통장에서 ${breathWon}원이 증발하고 있습니다.`;
+  }
+
+  sliders.forEach(s => {
+    s.addEventListener('input', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      recalc();
+    });
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const vals = btn.dataset.vals.split(',');
+      sliders.forEach((s, i) => { s.value = vals[i]; });
+      recalc();
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    startTime = performance.now();
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', () => {
+    const elapsed = (performance.now() - startTime) / 1000;
+    const leaked = Math.round(elapsed * perSecond);
+    const text = `[CASH LEAK · 숨만 쉬어도 나가는 돈]\n` +
+      `월 고정지출 ${monthlyMan.toLocaleString('ko-KR')}만 원 기준\n` +
+      `• 초당 ${perSecond.toFixed(2)}원 / 시간당 ${Math.round(perSecond*3600).toLocaleString('ko-KR')}원 증발\n` +
+      `• 10년 누적 ${(monthlyMan*120).toLocaleString('ko-KR')}만 원 유출\n` +
+      `지금 내 고정비 누수 속도 확인하기 👇\n` +
+      `https://haroxlee-png.github.io/cash-leak/`;
+    
+    // textarea fallback for wide mobile & web compatibility
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      const toast = document.getElementById('toast');
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    } catch (e) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          const toast = document.getElementById('toast');
+          toast.style.display = 'block';
+          setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        });
+      }
+    }
+    document.body.removeChild(ta);
+  });
+
+  function tick() {
+    const elapsed = (performance.now() - startTime) / 1000;
+    const leaked = elapsed * perSecond;
+    document.getElementById('liveCounter').textContent = fmtWon(leaked, 1);
+    document.getElementById('elapsedSec').textContent = Math.floor(elapsed) + '초';
+    requestAnimationFrame(tick);
+  }
+
+  recalc();
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
