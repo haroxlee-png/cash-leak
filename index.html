@@ -618,7 +618,7 @@
 
   <div class="actions">
     <button class="btn btn-secondary" id="resetBtn" type="button">계기판 리셋 (0원)</button>
-    <button class="btn btn-primary" id="shareBtn" type="button">내 누수 결과 만들기</button>
+    <button class="btn btn-primary" id="shareBtn" type="button">카톡 · 지인 공유하기</button>
   </div>
   <button class="btn btn-secondary" id="installBtn" type="button" style="display:none; width:100%; border-color:rgba(212,175,55,0.45); color:#d4af37;">📲 내 폰에 독립 앱으로 설치하기</button>
   <div class="toast" id="toast"></div>
@@ -763,19 +763,34 @@
     resetCounter('계기판이 0원으로 초기화되었습니다.');
   });
 
-  document.getElementById('shareBtn').addEventListener('click', () => {
-    const text = `[CASH LEAK · 숨만 쉬어도 나가는 돈]\n` +
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const shareText = `[CASH LEAK · 숨만 쉬어도 나가는 돈]\n` +
       `월 고정지출 ${monthlyMan.toLocaleString('ko-KR')}만 원 기준\n` +
       `• 초당 ${perSecond.toFixed(2)}원 / 시간당 ${Math.round(perSecond*3600).toLocaleString('ko-KR')}원 증발\n` +
       `• 10년 누적 ${(monthlyMan*120).toLocaleString('ko-KR')}만 원 유출\n` +
-      `지금 내 통장이 빨려 들어가는 지옥의 문 확인하기 👇\n` +
-      `https://haroxlee-png.github.io/cash-leak/`;
+      `지금 내 통장이 빨려 들어가는 지옥의 문 확인하기 👇`;
+    const shareUrl = 'https://haroxlee-png.github.io/cash-leak/';
+    const fullText = `${shareText}\n${shareUrl}`;
 
-    shareBoxEl.textContent = text;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'CASH LEAK · 숨만 쉬어도 나가는 돈',
+          text: shareText,
+          url: shareUrl
+        });
+        showToast('공유 창이 열렸습니다.');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    shareBoxEl.textContent = fullText;
     shareBoxEl.style.display = 'block';
 
     const ta = document.createElement('textarea');
-    ta.value = text;
+    ta.value = fullText;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
@@ -786,7 +801,7 @@
     document.body.removeChild(ta);
 
     if (copied) {
-      showToast('결과가 복사되었습니다. 아래 문구를 꾹 눌러서도 복사할 수 있습니다.');
+      showToast('결과가 복사되었습니다. 카톡에 바로 붙여넣어 보세요.');
     } else {
       showToast('아래 결과 문구를 길게 눌러 복사해 보세요.');
     }

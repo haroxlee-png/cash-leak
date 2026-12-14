@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cash-leak-v1';
+const CACHE_NAME = 'cash-leak-v2';
 const ASSETS = [
   '/cash-leak/',
   '/cash-leak/index.html',
