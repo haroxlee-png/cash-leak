@@ -25,6 +25,8 @@
     color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     line-height: 1.48;
+    word-break: keep-all;
+    overflow-wrap: break-word;
     overflow-x: hidden;
   }
 
@@ -360,9 +362,12 @@
   }
   .slider-head b { color: var(--text); font-weight: 600; }
   .slider-val {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-variant-numeric: tabular-nums;
     color: var(--gold);
     font-weight: 700;
+    min-width: 72px;
+    text-align: right;
   }
   input[type="range"] {
     width: 100%;
@@ -726,8 +731,8 @@
     document.getElementById('compound10').textContent = fmtWon(Math.round(fv), 0);
 
     const breathWon = (perSecond * 3.5).toFixed(1);
-    document.getElementById('shockLine').textContent =
-      `숨 한 번(3.5초) 쉴 때마다 통장에서 ${breathWon}원이 증발하고 있습니다.`;
+    document.getElementById('shockLine').innerHTML =
+      `숨 한 번(3.5초) 쉴 때마다<br>통장에서 <strong>${breathWon}원</strong>이 증발하고 있습니다.`;
   }
 
   sliders.forEach(s => {
