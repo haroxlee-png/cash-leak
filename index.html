@@ -6,13 +6,14 @@
 <title>CASH LEAK · 숨만 쉬어도 나가는 돈</title>
 <style>
   :root {
-    --bg: #070709;
+    --bg: #050507;
     --card: #111216;
-    --card-border: rgba(255,255,255,0.08);
+    --card-border: rgba(255,255,255,0.09);
     --text: #f4f4f6;
     --muted: #8b8d98;
     --red: #ff3b30;
-    --red-glow: rgba(255, 59, 48, 0.35);
+    --red-dark: #990f08;
+    --red-glow: rgba(255, 59, 48, 0.4);
     --gold: #d4af37;
     --green: #30d158;
   }
@@ -23,11 +24,171 @@
     background: var(--bg);
     color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-    line-height: 1.45;
+    line-height: 1.48;
     overflow-x: hidden;
   }
+
+  /* INTRO OVERLAY: 지옥의 문 블랙홀 */
+  .intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: radial-gradient(circle at 50% 28%, #220506 0%, #070507 52%, #020203 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px calc(28px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .intro-screen.hidden {
+    opacity: 0;
+    transform: scale(1.08);
+    pointer-events: none;
+  }
+  .intro-inner {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+  .blackhole-wrap {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+  .bh-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(255,59,48,0.85), rgba(212,175,55,0.25), rgba(140,10,10,0.9), rgba(255,59,48,0.15), rgba(255,59,48,0.85));
+    filter: blur(2px);
+    animation: spinSlow 6s linear infinite;
+  }
+  .bh-ring-inner {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: conic-gradient(from 180deg, #ff3b30, #3a0404, #ff6b4a, #120202, #ff3b30);
+    animation: spinFast 3.2s linear infinite reverse;
+    box-shadow: 0 0 38px rgba(255,59,48,0.55);
+  }
+  .bh-core {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #000000 62%, #190202 88%, #ff3b30 100%);
+    box-shadow: inset 0 0 28px #000, 0 0 24px rgba(255,59,48,0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .bh-core span {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: #ff6b63;
+    font-weight: 800;
+  }
+  .bh-core small {
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 3px;
+  }
+  @keyframes spinSlow {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes spinFast {
+    to { transform: rotate(360deg); }
+  }
+  .intro-tag {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: #ff6b63;
+    font-weight: 700;
+    border: 1px solid rgba(255,59,48,0.35);
+    background: rgba(255,59,48,0.08);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .intro-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .intro-sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: #c7c9d1;
+    line-height: 1.55;
+  }
+  .steps {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    margin: 4px 0;
+  }
+  .step-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,59,48,0.2);
+    border-left: 3px solid var(--red);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .step-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ff6b63;
+    letter-spacing: 0.08em;
+    margin-bottom: 3px;
+  }
+  .step-head {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .step-desc {
+    font-size: 12.5px;
+    color: #9ea1ad;
+    line-height: 1.48;
+  }
+  .enter-btn {
+    width: 100%;
+    margin-top: 4px;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff3b30, #b3120b);
+    color: #fff;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 10px 30px rgba(255,59,48,0.42);
+  }
+  .enter-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* MAIN SCREEN */
   body {
-    padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
+    padding: 20px 16px calc(40px + env(safe-area-inset-bottom));
     display: flex;
     justify-content: center;
   }
@@ -65,21 +226,28 @@
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.4; transform: scale(0.8); }
   }
-  .badge {
+  .intro-reopen {
     font-size: 11px;
-    color: var(--muted);
-    border: 1px solid var(--card-border);
-    padding: 4px 10px;
+    color: #ffb3ae;
+    border: 1px solid rgba(255,59,48,0.3);
+    padding: 5px 11px;
     border-radius: 999px;
-    background: rgba(255,255,255,0.03);
+    background: rgba(255,59,48,0.08);
+    cursor: pointer;
+    touch-action: manipulation;
   }
   .hero {
-    background: radial-gradient(circle at 50% 0%, rgba(255,59,48,0.14), rgba(17,18,22,0.98) 65%);
-    border: 1px solid rgba(255,59,48,0.28);
+    background: radial-gradient(circle at 50% 0%, rgba(255,59,48,0.16), rgba(17,18,22,0.98) 65%);
+    border: 1px solid rgba(255,59,48,0.3);
     border-radius: 22px;
     padding: 26px 20px 22px;
     text-align: center;
     box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .hero.flash {
+    border-color: #fff;
+    box-shadow: 0 0 36px rgba(255,255,255,0.28);
   }
   .hero-label {
     font-size: 13px;
@@ -104,9 +272,7 @@
     color: var(--muted);
     margin-bottom: 18px;
   }
-  .counter-sub strong {
-    color: var(--text);
-  }
+  .counter-sub strong { color: var(--text); }
   .shock-line {
     background: rgba(255,59,48,0.09);
     border: 1px solid rgba(255,59,48,0.22);
@@ -128,11 +294,7 @@
     border-radius: 12px;
     padding: 10px 6px;
   }
-  .rate-k {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 3px;
-  }
+  .rate-k { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
   .rate-v {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 14px;
@@ -155,11 +317,7 @@
     justify-content: space-between;
     align-items: center;
   }
-  .card-title span {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--gold);
-  }
+  .card-title span { font-size: 12px; font-weight: 600; color: var(--gold); }
   .presets {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -175,7 +333,7 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
+    touch-action: manipulation;
     text-align: center;
   }
   .preset-btn.active {
@@ -191,12 +349,8 @@
     margin-top: 2px;
     font-weight: 500;
   }
-  .slider-row {
-    margin-bottom: 14px;
-  }
-  .slider-row:last-child {
-    margin-bottom: 0;
-  }
+  .slider-row { margin-bottom: 14px; }
+  .slider-row:last-child { margin-bottom: 0; }
   .slider-head {
     display: flex;
     justify-content: space-between;
@@ -204,10 +358,7 @@
     font-size: 13px;
     margin-bottom: 6px;
   }
-  .slider-head b {
-    color: var(--text);
-    font-weight: 600;
-  }
+  .slider-head b { color: var(--text); font-weight: 600; }
   .slider-val {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     color: var(--gold);
@@ -225,19 +376,15 @@
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: var(--gold);
     border: 2px solid #070709;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0,0,0,0.6);
   }
-  .impact-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  .impact-list { display: flex; flex-direction: column; gap: 10px; }
   .impact-item {
     display: flex;
     justify-content: space-between;
@@ -267,33 +414,43 @@
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
+    touch-action: manipulation;
     text-align: center;
   }
+  .btn:active { transform: scale(0.97); }
   .btn-primary {
     background: var(--red);
     color: #fff;
     box-shadow: 0 8px 20px rgba(255,59,48,0.28);
   }
   .btn-secondary {
-    background: rgba(255,255,255,0.07);
-    color: var(--text);
-    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.09);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
   }
   .toast {
     display: none;
     text-align: center;
     font-size: 12.5px;
     color: var(--green);
-    padding: 8px;
+    padding: 9px 12px;
     background: rgba(48,209,88,0.1);
     border: 1px solid rgba(48,209,88,0.3);
     border-radius: 10px;
   }
-  .cross-section {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .share-box {
+    display: none;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 12.5px;
+    color: #d7d9e0;
+    white-space: pre-wrap;
+    user-select: text;
+    -webkit-user-select: text;
   }
+  .cross-section { display: flex; flex-direction: column; gap: 8px; }
   .cross-title {
     font-size: 12px;
     color: var(--muted);
@@ -312,20 +469,9 @@
     padding: 12px 14px;
     color: var(--text);
   }
-  .cross-link .name {
-    font-size: 13.5px;
-    font-weight: 700;
-    margin-bottom: 2px;
-  }
-  .cross-link .desc {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .cross-link .arrow {
-    font-size: 16px;
-    color: var(--gold);
-    font-weight: 700;
-  }
+  .cross-link .name { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .cross-link .desc { font-size: 12px; color: var(--muted); }
+  .cross-link .arrow { font-size: 16px; color: var(--gold); font-weight: 700; }
   .footer {
     text-align: center;
     font-size: 11px;
@@ -335,14 +481,57 @@
 </style>
 </head>
 <body>
+
+<!-- INTRO OVERLAY: 지옥의 문 -->
+<div class="intro-screen" id="introScreen">
+  <div class="intro-inner">
+    <div class="blackhole-wrap">
+      <div class="bh-ring-outer"></div>
+      <div class="bh-ring-inner"></div>
+      <div class="bh-core">
+        <span>CASH LEAK</span>
+        <small>EVENT HORIZON</small>
+      </div>
+    </div>
+
+    <div class="intro-tag">지옥의 문 · 출혈 경고</div>
+    <h1 class="intro-title">당신의 통장이 빨려 들어가는 곳</h1>
+    <p class="intro-sub">
+      지금 이 순간에도 당신이 잠들고, 숨 쉬고, 일하는 모든 시간 동안<br>
+      고정비는 단 1초도 쉬지 않고 통장을 갉아먹고 있습니다.
+    </p>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">STEP 01 · 직시하십시오</div>
+        <div class="step-head">문을 여는 즉시 붉은 계기판이 돌아갑니다</div>
+        <div class="step-desc">화면이 열리는 0.1초부터 내 계좌에서 실제로 증발하는 돈이 소수점까지 실시간으로 찍힙니다.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 02 · 입력하십시오</div>
+        <div class="step-head">숨길 수 없는 월 고정비 4가지를 맞추세요</div>
+        <div class="step-desc">주거·이자, 관리·통신, 보험·구독, 생활비를 움직이는 순간 당신의 진짜 초당 출혈 속도가 드러납니다.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 03 · 각성하십시오</div>
+        <div class="step-head">10년 뒤 사라져 있을 수억 원을 확인하세요</div>
+        <div class="step-desc">지금 구멍을 막지 못하면 10년 뒤 허공으로 날아갈 누적 유출액과 투자 기회비용이 청구서로 나타납니다.</div>
+      </div>
+    </div>
+
+    <button class="enter-btn" id="enterBtn" type="button">지옥의 문으로 입장하기 →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
 <div class="wrap">
   <div class="header">
     <div class="brand"><span class="live-dot"></span> CASH LEAK</div>
-    <div class="badge">실시간 고정비 누수 계기판</div>
+    <button class="intro-reopen" id="reopenIntroBtn" type="button">지옥의 문 다시 보기</button>
   </div>
 
-  <div class="hero">
-    <div class="hero-label">이 페이지를 켜둔 동안 증발한 내 돈</div>
+  <div class="hero" id="heroBox">
+    <div class="hero-label">이 지옥의 문을 연 뒤 증발한 내 돈</div>
     <div class="counter" id="liveCounter">₩ 0.0</div>
     <div class="counter-sub">
       경과 시간 <strong id="elapsedSec">0초</strong> · 1초당 <strong id="perSecText">₩ 0.00</strong> 증발 중
@@ -417,10 +606,11 @@
   </div>
 
   <div class="actions">
-    <button class="btn btn-secondary" id="resetBtn" type="button">계기판 리셋</button>
-    <button class="btn btn-primary" id="shareBtn" type="button">내 누수 결과 복사</button>
+    <button class="btn btn-secondary" id="resetBtn" type="button">계기판 리셋 (0원)</button>
+    <button class="btn btn-primary" id="shareBtn" type="button">내 누수 결과 만들기</button>
   </div>
-  <div class="toast" id="toast">결과가 복사되었습니다. 카카오톡이나 메모장에 붙여넣어 보세요.</div>
+  <div class="toast" id="toast"></div>
+  <div class="share-box" id="shareBox"></div>
 
   <div class="cross-section">
     <div class="cross-title">새는 돈을 막고 자산을 키우는 다음 단계</div>
@@ -451,6 +641,15 @@
 </div>
 
 <script>
+  const introScreen = document.getElementById('introScreen');
+  const enterBtn = document.getElementById('enterBtn');
+  const reopenIntroBtn = document.getElementById('reopenIntroBtn');
+  const heroBox = document.getElementById('heroBox');
+  const liveCounterEl = document.getElementById('liveCounter');
+  const elapsedSecEl = document.getElementById('elapsedSec');
+  const toastEl = document.getElementById('toast');
+  const shareBoxEl = document.getElementById('shareBox');
+
   const sliders = [
     document.getElementById('s1'),
     document.getElementById('s2'),
@@ -465,9 +664,35 @@
   ];
   const presetBtns = document.querySelectorAll('.preset-btn');
 
-  let startTime = performance.now();
+  let startTime = Date.now();
   let perSecond = 0;
   let monthlyMan = 320;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2600);
+  }
+
+  function resetCounter(msg) {
+    startTime = Date.now();
+    liveCounterEl.textContent = '₩ 0.0';
+    elapsedSecEl.textContent = '0초';
+    heroBox.classList.add('flash');
+    setTimeout(() => heroBox.classList.remove('flash'), 260);
+    if (msg) showToast(msg);
+  }
+
+  enterBtn.addEventListener('click', () => {
+    introScreen.classList.add('hidden');
+    resetCounter();
+  });
+
+  reopenIntroBtn.addEventListener('click', () => {
+    introScreen.classList.remove('hidden');
+  });
 
   function fmtWon(n, decimals = 0) {
     return '₩ ' + n.toLocaleString('ko-KR', {
@@ -496,7 +721,6 @@
     document.getElementById('perYear').textContent = fmtWon(yearlyWon, 0);
     document.getElementById('per10Years').textContent = fmtWon(yearlyWon * 10, 0);
 
-    // 월 적립 연 8% 10년 복리 기회비용
     const r = 0.08 / 12;
     const fv = monthlyWon * ((Math.pow(1 + r, 120) - 1) / r);
     document.getElementById('compound10').textContent = fmtWon(Math.round(fv), 0);
@@ -524,20 +748,20 @@
   });
 
   document.getElementById('resetBtn').addEventListener('click', () => {
-    startTime = performance.now();
+    resetCounter('계기판이 0원으로 초기화되었습니다.');
   });
 
   document.getElementById('shareBtn').addEventListener('click', () => {
-    const elapsed = (performance.now() - startTime) / 1000;
-    const leaked = Math.round(elapsed * perSecond);
     const text = `[CASH LEAK · 숨만 쉬어도 나가는 돈]\n` +
       `월 고정지출 ${monthlyMan.toLocaleString('ko-KR')}만 원 기준\n` +
       `• 초당 ${perSecond.toFixed(2)}원 / 시간당 ${Math.round(perSecond*3600).toLocaleString('ko-KR')}원 증발\n` +
       `• 10년 누적 ${(monthlyMan*120).toLocaleString('ko-KR')}만 원 유출\n` +
-      `지금 내 고정비 누수 속도 확인하기 👇\n` +
+      `지금 내 통장이 빨려 들어가는 지옥의 문 확인하기 👇\n` +
       `https://haroxlee-png.github.io/cash-leak/`;
-    
-    // textarea fallback for wide mobile & web compatibility
+
+    shareBoxEl.textContent = text;
+    shareBoxEl.style.display = 'block';
+
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -545,28 +769,22 @@
     document.body.appendChild(ta);
     ta.focus();
     ta.select();
-    try {
-      document.execCommand('copy');
-      const toast = document.getElementById('toast');
-      toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 3000);
-    } catch (e) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          const toast = document.getElementById('toast');
-          toast.style.display = 'block';
-          setTimeout(() => { toast.style.display = 'none'; }, 3000);
-        });
-      }
-    }
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
+
+    if (copied) {
+      showToast('결과가 복사되었습니다. 아래 문구를 꾹 눌러서도 복사할 수 있습니다.');
+    } else {
+      showToast('아래 결과 문구를 길게 눌러 복사해 보세요.');
+    }
   });
 
   function tick() {
-    const elapsed = (performance.now() - startTime) / 1000;
+    const elapsed = (Date.now() - startTime) / 1000;
     const leaked = elapsed * perSecond;
-    document.getElementById('liveCounter').textContent = fmtWon(leaked, 1);
-    document.getElementById('elapsedSec').textContent = Math.floor(elapsed) + '초';
+    liveCounterEl.textContent = fmtWon(leaked, 1);
+    elapsedSecEl.textContent = Math.floor(elapsed) + '초';
     requestAnimationFrame(tick);
   }
 
