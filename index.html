@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>CASH LEAK · 숨만 쉬어도 나가는 돈</title>
 <style>
   :root {
@@ -614,6 +620,7 @@
     <button class="btn btn-secondary" id="resetBtn" type="button">계기판 리셋 (0원)</button>
     <button class="btn btn-primary" id="shareBtn" type="button">내 누수 결과 만들기</button>
   </div>
+  <button class="btn btn-secondary" id="installBtn" type="button" style="display:none; width:100%; border-color:rgba(212,175,55,0.45); color:#d4af37;">📲 내 폰에 독립 앱으로 설치하기</button>
   <div class="toast" id="toast"></div>
   <div class="share-box" id="shareBox"></div>
 
@@ -795,6 +802,28 @@
 
   recalc();
   requestAnimationFrame(tick);
+
+  if (location.hostname.includes('github.io') && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'block';
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installBtn.style.display = 'none';
+      showToast('홈 화면에 독립 앱 설치가 완료되었습니다.');
+    }
+    deferredPrompt = null;
+  });
 </script>
 </body>
 </html>
