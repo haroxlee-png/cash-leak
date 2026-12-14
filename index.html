@@ -413,6 +413,52 @@
     color: #fff;
   }
   .impact-item.danger .r { color: var(--red); }
+  .grade-card {
+    background: linear-gradient(145deg, rgba(255,59,48,0.12), rgba(17,18,22,0.96));
+    border: 1px solid rgba(255,59,48,0.34);
+  }
+  .grade-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .grade-badge {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .grade-rank {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red);
+    background: rgba(255,59,48,0.14);
+    border: 1px solid rgba(255,59,48,0.32);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .grade-bar-bg {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .grade-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 62%;
+    background: linear-gradient(90deg, #30d158, #d4af37, #ff3b30);
+    transition: width 0.25s ease;
+  }
+  .grade-desc {
+    font-size: 12.5px;
+    color: #ffd5d2;
+    line-height: 1.48;
+  }
   .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -595,6 +641,21 @@
     </div>
   </div>
 
+  <div class="card grade-card">
+    <div class="card-title">
+      지옥의 문 출혈 등급
+      <span>대한민국 가구 대비</span>
+    </div>
+    <div class="grade-head">
+      <div class="grade-badge" id="gradeName">LV.3 · 만성 출혈</div>
+      <div class="grade-rank" id="gradeRank">상위 38% 유출</div>
+    </div>
+    <div class="grade-bar-bg">
+      <div class="grade-bar-fill" id="gradeBar"></div>
+    </div>
+    <div class="grade-desc" id="gradeDesc">월급이 스쳐 지나가는 전형적인 고정비의 덫에 걸렸습니다.</div>
+  </div>
+
   <div class="card">
     <div class="card-title">
       아무것도 안 해도 쌓이는 청구서
@@ -679,6 +740,7 @@
   let startTime = Date.now();
   let perSecond = 0;
   let monthlyMan = 320;
+  let currentGradeText = 'LV.3 · 만성 출혈 (상위 38% 유출)';
   let toastTimer = null;
 
   function showToast(msg) {
@@ -740,6 +802,36 @@
     const breathWon = (perSecond * 3.5).toFixed(1);
     document.getElementById('shockLine').innerHTML =
       `숨 한 번(3.5초) 쉴 때마다<br>통장에서 <strong>${breathWon}원</strong>이 증발하고 있습니다.`;
+
+    let gName, gRank, gDesc, gPct;
+    const topPct = Math.max(1, Math.min(98, Math.round(96 - (monthlyMan / 650) * 94)));
+    if (monthlyMan <= 150) {
+      gName = 'LV.1 · 방어 성공';
+      gDesc = '통장의 문이 단단히 잠겨 있습니다. 새는 돈을 투자로 돌릴 최적의 상태입니다.';
+      gPct = 18;
+    } else if (monthlyMan <= 260) {
+      gName = 'LV.2 · 미세 균열';
+      gDesc = '방심하는 사이 구독료와 고정비가 조금씩 통장을 갉아먹고 있습니다.';
+      gPct = 38;
+    } else if (monthlyMan <= 380) {
+      gName = 'LV.3 · 만성 출혈';
+      gDesc = '돈이 스쳐 지나가는 전형적인 고정비의 덫에 걸려 있습니다.';
+      gPct = 62;
+    } else if (monthlyMan <= 520) {
+      gName = 'LV.4 · 블랙홀 진입';
+      gDesc = '숨만 쉬어도 거대한 현금이 매일 빨려 나가고 있습니다. 구조 조정이 시급합니다.';
+      gPct = 82;
+    } else {
+      gName = 'LV.5 · 통장 소멸 경보';
+      gDesc = '자산 증식 속도를 고정비 유출이 추월한 위험 수위입니다.';
+      gPct = 96;
+    }
+    gRank = `상위 ${topPct}% 유출`;
+    currentGradeText = `${gName} (${gRank})`;
+    document.getElementById('gradeName').textContent = gName;
+    document.getElementById('gradeRank').textContent = gRank;
+    document.getElementById('gradeBar').style.width = gPct + '%';
+    document.getElementById('gradeDesc').textContent = gDesc;
   }
 
   sliders.forEach(s => {
@@ -766,9 +858,10 @@
   document.getElementById('shareBtn').addEventListener('click', async () => {
     const shareText = `[CASH LEAK · 숨만 쉬어도 나가는 돈]\n` +
       `월 고정지출 ${monthlyMan.toLocaleString('ko-KR')}만 원 기준\n` +
+      `• 내 등급: ${currentGradeText}\n` +
       `• 초당 ${perSecond.toFixed(2)}원 / 시간당 ${Math.round(perSecond*3600).toLocaleString('ko-KR')}원 증발\n` +
       `• 10년 누적 ${(monthlyMan*120).toLocaleString('ko-KR')}만 원 유출\n` +
-      `지금 내 통장이 빨려 들어가는 지옥의 문 확인하기 👇`;
+      `나는 대한민국 상위 몇 % 출혈인지 확인하기 👇`;
     const shareUrl = 'https://haroxlee-png.github.io/cash-leak/';
     const fullText = `${shareText}\n${shareUrl}`;
 
